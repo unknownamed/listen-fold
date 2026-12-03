@@ -18,7 +18,11 @@ K-medoids is fitted to each recording. There is no pretrained model, remote infe
 
 ## Verification
 
-Run `npm test` with Node 20 or later. Eight tests cover silent and short inputs, three known patterns in the synthetic example, medoid membership, unique coverage, determinism, partial windows, nonfinite samples, length limits and invalid settings. The optional local browser recording script uses Python, Playwright and imageio-ffmpeg. It checks example results, playback, budget changes, JSON export, importing a generated WAV, mobile fit and absence of external network traffic.
+Save WAV exports each representative as a 12 kHz mono PCM WAV. In browser environments without Web Audio, a built-in WAV reader handles uncompressed PCM and 32-bit float WAV, at supported input rates from 1 to 384 kHz. Files are downmixed to mono and linearly resampled in this fallback. Direct playback requires a Web Audio output device, while downloaded excerpts can be played externally.
+
+The timeline occupies one keyboard Tab stop. Left and right arrows move between windows, Home and End jump to the ends, and Enter plays or stops the focused window. A separate stop control ends playback immediately. Clearing a recording removes it from the current page. An unreadable, empty or oversized replacement leaves the last valid recording available. Long recordings can be scrolled within the timeline on a narrow display.
+
+Run `npm test` with Node 20 or later. Eleven tests cover model behavior and WAV import/export, including silent and short inputs, the three synthetic patterns, unique coverage, determinism, partial windows, invalid headers and length limits. To reproduce the walkthrough, install Python packages `playwright` and `imageio-ffmpeg`, run `python -m playwright install chromium`, then `python capture.py`. An existing Chromium binary can be selected with `LISTEN_FOLD_BROWSER`. The recording script checks playback, budget changes, JSON export, valid and invalid file imports, mobile fit and the absence of external requests.
 
 ## Provenance
 

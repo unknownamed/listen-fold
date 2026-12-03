@@ -1,1 +1,8 @@
-{"name":"listen-fold","private":true,"type":"module","scripts":{"test":"node --test test.js"}}
+{
+  "name": "listen-fold",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.js wave.test.js"
+  }
+}

@@ -15,6 +15,8 @@ import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).parent
+(root / ".entry").mkdir(exist_ok=True)
+(root / "media").mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -38,8 +40,7 @@ job.start()
 try:
     with tempfile.TemporaryDirectory(dir=root/'.entry') as tmp, sync_playwright() as pw:
         tmp=Path(tmp)
-        exe=Path(os.environ['LOCALAPPDATA'])/'ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-win64/chrome-headless-shell.exe'
-        browser=pw.chromium.launch(executable_path=str(exe))
+        browser=pw.chromium.launch(executable_path=os.environ.get("LISTEN_FOLD_BROWSER") or None)
         options=dict(viewport={'width':1280,'height':960},accept_downloads=True,record_video_dir=str(tmp),record_video_size={'width':1280,'height':960})
         ctx=browser.new_context(**options)
         p=ctx.new_page()
@@ -49,12 +50,20 @@ try:
         p.goto('http://127.0.0.1:'+str(server.server_port))
         p.locator('.group').first.wait_for()
         assert p.locator('.group').count()==3
+        # Prove the full timeline occupies one Tab stop and that keyboard navigation reaches its last window.
+        window=p.locator('#timeline button').first
+        window.focus()
+        p.keyboard.press('End')
+        assert p.locator('#timeline button').last.evaluate("node=>node===document.activeElement")
+        p.keyboard.press('Home')
+        assert window.evaluate("node=>node===document.activeElement")
+        p.locator('header').scroll_into_view_if_needed()
         p.screenshot(path=str(root/'media'/'overview.png'))
         caption(p,'Listen Fold chooses a small set of excerpts to audition from a single recording.')
         p.wait_for_timeout(4600)
         caption(p,'This original 30-second example mixes a low drone, a ringing pulse and textured noise.')
         p.wait_for_timeout(4600)
-        p.locator('.group button').nth(1).click()
+        p.locator('.group .excerpt').nth(1).click()
         audio_start=time.monotonic()-start_time
         assert 'Playing' in p.locator('#notice').inner_text()
         caption(p,'A group covers matching windows wherever they occur. Play excerpt auditions its real representative.')
@@ -78,6 +87,17 @@ try:
         p.locator('#file').set_input_files(str(fixture))
         p.get_by_text('reference-tone.wav',exact=True).wait_for()
         assert p.locator('.group').count()==1
+        p.locator('#file').set_input_files({'name':'broken.wav','mimeType':'audio/wav','buffer':b'no audio here'})
+        p.locator('#notice').get_by_text('Your current recording is still available.',exact=False).wait_for()
+        assert p.locator('#source').inner_text()=='reference-tone.wav'
+        p.locator('#file').set_input_files({'name':'empty.wav','mimeType':'audio/wav','buffer':b''})
+        p.locator('#notice').get_by_text('This file is empty.',exact=False).wait_for()
+        assert p.locator('#source').inner_text()=='reference-tone.wav'
+        p.locator('#clear').click()
+        assert p.locator('#empty').is_visible() and p.locator('#analysis').is_hidden()
+        assert p.locator('#file').evaluate("node=>node===document.activeElement")
+        p.locator('#file').set_input_files(str(fixture))
+        p.get_by_text('reference-tone.wav',exact=True).wait_for()
         p.locator('header').scroll_into_view_if_needed()
         caption(p,'A real file imported through the browser now yields one representative and a two-second final window.')
         p.wait_for_timeout(5100)
@@ -86,7 +106,7 @@ try:
         caption(p,'Nothing leaves the browser. Hosted files are static and there is no API key, model service or upload endpoint.')
         p.wait_for_timeout(4500)
         p.locator('#video-caption').evaluate('el=>el.remove()')
-        p.set_viewport_size({'width':390,'height':844})
+        p.set_viewport_size({'width':320,'height':720})
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not offsite,offsite
         p.screenshot(path=str(root/'media'/'mobile.png'),full_page=True)

@@ -1,10 +1,99 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#191b19"><title>Listen Fold · Audio excerpt finder</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><span class="wordmark"><b aria-hidden="true">≋</b> Listen Fold</span><span>Audio excerpt finder</span></header>
-<section class="intro"><p class="eyebrow">Local audio analysis</p><h1>Hear the range<br>of a recording.</h1><p>Compare short excerpts that represent different sound textures in one recording. Your audio stays in this browser.</p></section>
-<section class="controls" aria-label="Audio and analysis settings"><div><label class="upload" for="file">Open audio file</label><input type="file" accept="audio/*" id="file"><button id="example">Load example</button></div><label>Listening budget <select id="count"><option value="2">2 excerpts</option><option selected value="3">3 excerpts</option><option value="4">4 excerpts</option><option value="5">5 excerpts</option><option value="6">6 excerpts</option></select></label></section>
-<p id="notice" role="status"></p><section class="result" aria-labelledby="source"><div class="title"><div><p class="eyebrow">Recording</p><h2 id="source"></h2></div><span id="duration"></span></div>
-<div id="timeline"></div><p id="coverage"></p></section>
-<section><div class="title"><h2>Representative excerpts</h2><button id="export">Export cue list</button></div><div id="groups"></div></section>
-<details><summary>How the excerpts are chosen</summary><p>Audio is decoded to mono at 12 kHz. Each three-second window is measured for level, frequency balance and changes in loudness. A small k-medoids model groups similar windows, then selects a real excerpt from each group. Identical textures can yield fewer excerpts than the budget. This model measures acoustic similarity. It does not recognize words or identify people.</p><p>Each colored bar plays one window. The exported JSON records time ranges, groups and feature measurements. It contains no audio samples.</p></details>
-<footer>Up to 8 minutes · 12 MiB per file · Browser-supported audio formats</footer></main><script type="module" src="app.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#191b19" />
+    <title>Listen Fold · Audio excerpt finder</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="wordmark"><b aria-hidden="true">≋</b> Listen Fold</span
+        ><span>Audio excerpt finder</span>
+      </header>
+      <section class="intro">
+        <p class="eyebrow">Local audio analysis</p>
+        <h1>Hear the range<br />of a recording.</h1>
+        <p>
+          Compare short excerpts that represent different sound textures in one recording. Your
+          audio stays in this browser.
+        </p>
+      </section>
+      <section id="controls" class="controls" aria-label="Audio and analysis settings">
+        <div>
+          <label class="upload" for="file">Open audio file</label
+          ><input type="file" accept="audio/*" id="file" aria-describedby="limits" /><button
+            id="example"
+          >
+            Load example</button
+          ><button id="clear">Clear recording</button>
+        </div>
+        <label
+          >Listening budget
+          <select id="count">
+            <option value="2">2 excerpts</option>
+            <option selected value="3">3 excerpts</option>
+            <option value="4">4 excerpts</option>
+            <option value="5">5 excerpts</option>
+            <option value="6">6 excerpts</option>
+          </select></label
+        >
+      </section>
+      <p id="notice" role="status" aria-atomic="true"></p>
+      <section id="empty" class="result" hidden>
+        <h2>No recording loaded</h2>
+        <p>Open an audio file or load the 30-second example to choose excerpts.</p>
+      </section>
+      <div id="analysis">
+        <section class="result" aria-labelledby="source">
+          <div class="title">
+            <div>
+              <p class="eyebrow">Recording</p>
+              <h2 id="source"></h2>
+            </div>
+            <span id="duration"></span>
+          </div>
+          <div
+            id="timeline"
+            role="toolbar"
+            aria-label="Recording windows"
+            aria-describedby="keys"
+          ></div>
+          <div class="timeline-info">
+            <p id="window-label"></p>
+            <button id="stop" disabled>Stop playback</button>
+          </div>
+          <p id="coverage"></p>
+          <p id="keys">Use the arrow keys to move between windows. Press Enter to play or stop.</p>
+        </section>
+        <section>
+          <div class="title">
+            <h2>Representative excerpts</h2>
+            <button id="export">Export cue list</button>
+          </div>
+          <div id="groups"></div>
+        </section>
+      </div>
+      <details>
+        <summary>How the excerpts are chosen</summary>
+        <p>
+          Audio is decoded to mono at 12 kHz. Each three-second window is measured for level,
+          frequency balance and changes in loudness. A small k-medoids model groups similar windows,
+          then selects a real excerpt from each group. Identical textures can yield fewer excerpts
+          than the budget. This model measures acoustic similarity. It does not recognize words or
+          identify people.
+        </p>
+        <p>
+          Each colored bar plays one window. The exported JSON records time ranges, groups and
+          feature measurements. It contains no audio samples.
+        </p>
+      </details>
+      <footer id="limits">
+        Up to 8 minutes · 12 MiB per file · Browser-supported audio formats
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
